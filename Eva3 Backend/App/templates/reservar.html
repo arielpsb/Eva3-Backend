@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservar Sala</title>
+    <style>
+        body { font-family: 'Inter', sans-serif; padding: 20px; background: #f4f7f6; color: #333; }
+        .container { max-width: 500px; margin: 40px auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        h2 { color: #2c3e50; margin-bottom: 5px; text-align: center; }
+        .subtitle { text-align: center; color: #7f8c8d; margin-bottom: 30px; }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #34495e; }
+        
+        /* Estilos para inputs del formulario */
+        input[type="text"], input[type="datetime-local"], select { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ced4da; 
+            border-radius: 6px; 
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        input:focus { border-color: #007bff; outline: none; box-shadow: 0 0 0 3px rgba(0,123,255,0.1); }
+        
+        .help-text { font-size: 0.85rem; color: #6c757d; margin-top: 5px; }
+        .error-msg { color: #dc3545; font-size: 0.9rem; margin-top: 5px; list-style: none; padding: 0; }
+        
+        .btn { width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.3s; }
+        .btn:hover { background: #218838; }
+        
+        .cancel-link { display: block; text-align: center; margin-top: 15px; color: #6c757d; text-decoration: none; }
+        .cancel-link:hover { color: #343a40; text-decoration: underline; }
+
+        .messages { margin-bottom: 20px; }
+        .alert { padding: 10px; border-radius: 6px; background-color: #f8d7da; color: #721c24; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Reservar: {{ sala.nombre }}</h2>
+        <p class="subtitle">Capacidad: {{ sala.capacidad }} personas</p>
+        
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            
+            <!-- Renderizamos el campo oculto de la sala -->
+            {{ form.sala }}
+
+            <!-- Campo RUT -->
+            <div class="form-group">
+                <label for="{{ form.rut_usuario.id_for_label }}">RUT del Responsable:</label>
+                {{ form.rut_usuario }}
+                {% if form.rut_usuario.help_text %}
+                    <div class="help-text">{{ form.rut_usuario.help_text }}</div>
+                {% endif %}
+                <!-- Aquí se muestran los errores del RUT -->
+                <div class="error-msg">{{ form.rut_usuario.errors }}</div>
+            </div>
+
+            <!-- Campo Hora Término -->
+            <div class="form-group">
+                <label for="{{ form.fecha_fin.id_for_label }}">Hora de Término:</label>
+                {{ form.hora_fin }}
+                <div class="help-text">
+                    La hora de inicio es automática (Ahora). Máximo 2 horas de duración.
+                </div>
+                <div class="error-msg">{{ form.hora_fin.errors }}</div>
+            </div>
+
+            <button type="submit" class="btn">Confirmar Reserva</button>
+            <a href="{% url 'sala_list' %}" class="cancel-link">Cancelar y Volver</a>
+        </form>
+    </div>
+</body>
+</html>

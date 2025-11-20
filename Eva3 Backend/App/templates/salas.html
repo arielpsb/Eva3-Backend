@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salas de Estudio</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background: #f4f7f6; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        h1 { text-align: center; color: #007bff; margin-bottom: 30px; }
+        
+        .sala-card { 
+            border: 1px solid #e1e4e8; 
+            padding: 20px; 
+            margin-bottom: 15px; 
+            border-radius: 8px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            background: #fff;
+        }
+        
+        .info h3 { margin: 0 0 5px 0; color: #2c3e50; }
+        .info p { margin: 0; color: #7f8c8d; font-size: 0.95rem; }
+        
+        .badge { padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; display: inline-block; margin-top: 8px; }
+        .badge-ok { background-color: #d4edda; color: #155724; }
+        .badge-no { background-color: #f8d7da; color: #721c24; }
+
+        .btn { padding: 10px 20px; text-decoration: none; color: white; border-radius: 6px; font-weight: 500; background: #007bff; }
+        .btn:hover { background: #0056b3; }
+        .btn-disabled { background: #bdc3c7; cursor: not-allowed; padding: 10px 20px; color: white; border-radius: 6px; }
+
+        .messages { margin-bottom: 20px; }
+        .alert { padding: 15px; margin-bottom: 10px; border-radius: 6px; background: #eee; }
+        .alert-success { background-color: #d4edda; color: #155724; }
+        .alert-error { background-color: #f8d7da; color: #721c24; }
+        
+        .reserva-info { margin-top:5px; color: #dc3545; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Disponibilidad de Salas</h1>
+
+        <!-- Mensajes del sistema -->
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- INICIO DEL CICLO -->
+        {% for sala in salas %}
+            <div class="sala-card">
+                <div class="info">
+                    <h3>{{ sala.nombre }}</h3>
+                    <p>Capacidad: {{ sala.capacidad }} personas</p>
+                    
+                    <!-- Verificar Disponibilidad -->
+                    {% if sala.esta_disponible %}
+                        <span class="badge badge-ok">✅ DISPONIBLE</span>
+                    {% else %}
+                        <span class="badge badge-no">❌ RESERVADA</span>
+                        
+                        <!-- Detalles de quien ocupa la sala -->
+                        {% if sala.reserva_activa %}
+                            <div class="reserva-info">
+                                Ocupada por: <strong>{{ sala.reserva_activa.rut_usuario }}</strong><br>
+                                Hasta: {{ sala.reserva_activa.hora_fin|date:"H:i" }} hrs
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                
+                <div class="actions">
+                    {% if sala.esta_disponible %}
+                        <a href="{% url 'reserva_create' sala.pk %}" class="btn">Reservar</a>
+                    {% else %}
+                        <span class="btn-disabled">Ocupada</span>
+                    {% endif %}
+                </div>
+            </div>
+        <!-- Si la lista está vacía -->
+        {% empty %}
+            <p style="text-align: center;">No hay salas habilitadas.</p>
+        {% endfor %}
+        <!-- FIN DEL CICLO (Aquí estaba el error antes) -->
+        
+        <br>
+        <div style="text-align: center;">
+            <a href="/admin/" style="color: #007bff; text-decoration: none;">Ir al Panel de Administración</a>
+        </div>
+    </div>
+</body>
+</html>
